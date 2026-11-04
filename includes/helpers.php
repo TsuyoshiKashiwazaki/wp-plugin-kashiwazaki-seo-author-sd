@@ -187,6 +187,54 @@ function ksas_role_icon_class( string $role ): string {
 	}
 }
 
+/** 利用者が選択できるコンテンツの構造化データ。 */
+function ksas_content_schema_types(): array {
+	return [ 'article' => 'Article', 'newsarticle' => 'NewsArticle', 'blogposting' => 'BlogPosting', 'webpage' => 'WebPage' ];
+}
+
+/**
+ * 個別設定 → 投稿タイプ設定 → 従来設定の順で解決する。
+ * inherit は従来の著者ボックス表示条件に従い、明示したタイプは表示設定と独立する。
+ */
+function ksas_resolve_content_schema(): string {
+	$types = ksas_content_schema_types();
+	if ( is_singular() ) {
+		$post_id = get_queried_object_id();
+		$override = get_post_meta( $post_id, '_ksas_content_schema_type', true );
+		if ( is_string( $override ) && ( 'none' === $override || isset( $types[ $override ] ) ) ) {
+			return $override;
+		}
+		$defaults = get_option( 'ksas_schema_post_types', [] );
+		$post_type = get_post_type( $post_id );
+		$value = is_array( $defaults ) && isset( $defaults[ $post_type ] ) ? $defaults[ $post_type ] : '';
+		if ( is_string( $value ) && ( 'none' === $value || isset( $types[ $value ] ) ) ) {
+			return $value;
+		}
+	}
+	if ( ! ksas_should_display_author() ) {
+		return 'none';
+	}
+	$legacy = get_option( 'ksas_article_type', 'article' );
+	return is_string( $legacy ) && isset( $types[ strtolower( $legacy ) ] ) ? strtolower( $legacy ) : 'article';
+}
+
+/** 明示的な「出力しない」のみを判定し、旧設定の挙動を維持する。 */
+function ksas_is_schema_explicitly_disabled(): bool {
+	if ( ! is_singular() ) {
+		return false;
+	}
+	$post_id = get_queried_object_id();
+	$override = get_post_meta( $post_id, '_ksas_content_schema_type', true );
+	if ( 'none' === $override ) {
+		return true;
+	}
+	if ( is_string( $override ) && isset( ksas_content_schema_types()[ $override ] ) ) {
+		return false;
+	}
+	$defaults = get_option( 'ksas_schema_post_types', [] );
+	return is_array( $defaults ) && isset( $defaults[ get_post_type( $post_id ) ] ) && 'none' === $defaults[ get_post_type( $post_id ) ];
+}
+
 function ksas_available_link_props(): array {
 	return [
 		'author'            => 'author',

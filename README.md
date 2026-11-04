@@ -1,11 +1,11 @@
 # 🚀 Kashiwazaki SEO Author Schema Display
 
-[![WordPress](https://img.shields.io/badge/WordPress-5.0%2B-blue.svg)](https://wordpress.org/)
+[![WordPress](https://img.shields.io/badge/WordPress-5.8%2B-blue.svg)](https://wordpress.org/)
 [![PHP](https://img.shields.io/badge/PHP-7.4%2B-purple.svg)](https://php.net/)
 [![License](https://img.shields.io/badge/License-GPL--2.0--or--later-green.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
-[![Version](https://img.shields.io/badge/Version-1.0.7-orange.svg)](https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-author-sd/releases)
+[![Version](https://img.shields.io/badge/version-1.0.8-blue.svg)](https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-author-sd/releases)
 
-WordPressプラグイン「**Kashiwazaki SEO Author Schema Display**」は、著者カード（顔写真・肩書・SNS等）を記事上下に自動表示し、Article・NewsArticle・BlogPosting・WebPage＋Role・Person の JSON‑LD を生成、**E‑E‑A‑T**と**リッチリザルト**を一括強化するオールインワン SEO プラグインです。
+WordPressプラグイン「**Kashiwazaki SEO Author Schema Display**」は、著者カードを記事に表示し、著者情報を含むJSON-LD形式の構造化データを出力します。検索順位やリッチリザルトの表示は保証されません。
 
 ## 主な機能
 
@@ -24,11 +24,11 @@ WordPressプラグイン「**Kashiwazaki SEO Author Schema Display**」は、著
 ### 📊 Schema.org 対応
 - **JSON-LD**: Article、NewsArticle、BlogPosting、WebPageスキーマを自動生成
 - **Role構造**: author、editor、supervisor等の役割情報を含む詳細な構造化データ
-- **リッチリザルト**: 検索結果での著者情報表示を強化
+- **表示内容の確認**: 構造化データは読者がページで確認できる情報に合わせます。
 
 ### 🎨 テーマ独立設計
-- **CSS干渉防止**: `!important`を使用した強固なスタイル定義でテーマCSSの影響を回避
-- **Dashiconsサポート**: WordPressの標準アイコンフォントを確実に読み込み
+- **スタイル**: 著者ボックス用のスタイルを用意。テーマとの組み合わせによっては調整が必要です。
+- **Dashiconsサポート**: WordPressの標準アイコンを使用
 - **フォールバック対応**: メディアやアイコンが読み込めない場合の代替表示
 
 ### 🖼️ メディアライブラリ連携
@@ -45,7 +45,7 @@ WordPressプラグイン「**Kashiwazaki SEO Author Schema Display**」は、著
 
 1. プラグインファイルを `/wp-content/plugins/kashiwazaki-seo-author-sd/` ディレクトリにアップロード
 2. WordPress管理画面の「プラグイン」メニューからプラグインを有効化
-3. 「設定」→「著者スキーマ表示設定」から各種設定を行う
+3. 管理画面の「Kashiwazaki SEO Author Schema Display」から各種設定を行う
 4. 各ユーザーのプロフィール画面で著者情報を入力
 
 ## 使い方
@@ -73,12 +73,20 @@ WordPressプラグイン「**Kashiwazaki SEO Author Schema Display**」は、著
 ### 表示設定
 - **対象投稿タイプ**: post, page, カスタム投稿タイプ
 - **表示位置**: 記事上部、記事下部、見出し前、両方
-- **表示ページ**: フロントページ、カテゴリー、タグ、ホーム
+- **表示ページ**: ホームページおよび選択した投稿タイプ
 
 ### スキーマ設定
-- **出力モード**: author_simple, author_detailed, person_ref, none
-- **記事タイプ**: Article, NewsArticle, BlogPosting, WebPage
+- **構造化データ（スキーマ）**: 「スキーマを出力しない」「author: Person/Org 直埋め込み」「author: Role＋Person/Org 参照（推奨）」「Person/Org 分離参照 (@id 利用)」
+- **共通のスキーマタイプ**: 投稿タイプごとの設定で「著者ボックスの表示対象に共通タイプを出力」を選んだ場合に使います。
+- **投稿タイプごとの構造化データ**: 著者ボックスの表示対象に共通タイプを出力、Article、NewsArticle、BlogPosting、WebPage、出力しない、から選べます。タイプを明示すると著者ボックスの表示対象とは別に出力できます。
+- **投稿ごとの上書き**: 投稿・固定ページなどの編集画面にある「著者スキーマ設定」で、投稿タイプの設定を上書きできます。「構造化データを出力しない」は、このプラグインのJSON-LDと著者ボックスの構造化データを停止します。
 - **リンクプロパティ**: author, editor, contributor, creator等
+
+個別設定が投稿タイプの設定より優先されます。「著者ボックスの表示対象に共通タイプを出力」では表示対象に共通タイプを使います。明示的にタイプを選ぶと、固定フロントページを含め著者ボックスの表示設定とは別に出力できます。全体の「スキーマを出力しない」は著者・コンテンツのJSON-LDを止めますが、著者ボックスのMicrodataは従来どおりです。プラグイン情報スキーマは別設定です。投稿タイプや個別設定で「出力しない」を明示すると、このプラグインのJSON-LDと著者ボックスのMicrodataを停止します。
+
+「投稿ページ」に指定した固定ページでは個別設定を選択・保存できません。以前の個別設定は保持され、指定を解除すると再び適用されます。投稿一覧本文のボックスは各記事の著者を使い、投稿ページのJSON-LDは投稿ページとして指定された固定ページの情報を使います。
+
+「Person/Org 分離参照 (@id 利用)」でもコンテンツのJSON-LDが出力され、他プラグインとの重複は自動で回避されません。このモードでpublisherを選ぶと著者を参照するため、サイトの発行者と分けたい場合は別のモードを検討してください。構造化データは読者に見える情報の写しです。著者ボックスを非表示にしてJSON-LDを出力する場合も、同じ著者情報がページ上に見えていることを確認してください。
 
 ### 著者フィールド（タイプ別）
 
@@ -98,7 +106,7 @@ Facebook, X (Twitter), Instagram, LinkedIn, YouTube, Pinterest, GitHub, GitLab, 
 
 ## 技術仕様
 
-- **WordPress**: 5.0以降
+- **WordPress**: 5.8以降
 - **PHP**: 7.4以降
 - **依存関係**: Dashicons（WordPress標準）
 - **CSS**: テーマ非依存設計
@@ -106,73 +114,7 @@ Facebook, X (Twitter), Instagram, LinkedIn, YouTube, Pinterest, GitHub, GitLab, 
 
 ## 更新履歴
 
-### [1.0.7] - 2026-09-09
-- **FIX**: WordPress 6.8 未満でフロントエンドが致命的エラーになる問題（プラグイン情報スキーマ出力時）
-- **FIX**: WordPress 5.8 + PHP 7.x 環境で致命的エラーになる問題（SNS URL 正規化）
-- **FIX**: 画像・埋め込みのみの投稿で本文が著者ボックスに置き換わって消える問題
-- **FIX**: 著者情報に `$` と数字を含むと著者ボックス挿入時に文字化けする問題
-- **FIX**: プロフィール URL がページ URL と同じ場合に JSON-LD の Person ノードが出力されない問題
-- **FIX**: 投稿一覧ホームで JSON-LD の Article の @id / url / headline が空になる問題
-- **FIX**: アーカイブページのショートコードで無関係な投稿の著者が表示される問題
-- **FIX**: 関連記事など二次ループの本文にも著者ボックスが挿入される問題
-- **FIX**: JSON-LD の script 要素内に閉じタグ等が混入し得る問題（キャプションのタグ除去、エスケープ強化）
-- **FIX**: 2 つ目以降のメディア選択ボタンの結果が最初の入力欄に書き込まれる問題
-- **FIX**: メールアドレス難読化サービスが mailto リンクを書き換えると Microdata の email が壊れる問題
-
-### [1.0.6] - 2025-11-11
-- **NEW**: the_content()を使わない投稿タイプの自動検出機能
-  - template_redirect フックの動的解析
-  - single_template フィルターの動的解析
-  - プラグイン提供テンプレートの自動検出
-- **IMPROVE**: the_content フィルター条件の堅牢性向上
-  - is_main_query() が動作しない環境でも is_singular() でフォールバック
-  - REST API, AJAX, Cron, Feed, Embed, XMLRPC リクエストを除外
-  - is_admin() チェック追加
-- **IMPROVE**: 重複表示防止機能追加（静的変数による処理済み投稿の追跡）
-- **IMPROVE**: 開発者用フィルターフック追加（ksas_should_add_author_box_to_content）
-- **FIX**: 設定画面に表示されるが実際には動作しない投稿タイプの問題を解決
-
-### Version 1.0.5 (2025-10-08)
-- **NEW**: 著者ボックス表示位置を大幅拡張（7パターン → 27パターン）
-  - h5, h6の前後、段落ベース、特殊要素（画像/引用/リスト/テーブル）の直後
-  - 最後の段落の前後、最後のHTMLタグの直後など
-- **NEW**: 基本設定画面をタブ化（表示設定/スキーマ設定/ショートコード）
-- **NEW**: 著者タイプ選択時の動的説明文表示機能
-- **IMPROVE**: UI改善 - 「著者データ入力 (自身)」→「著者情報を編集」
-- **IMPROVE**: UI改善 - 「設定」→「基本設定」に変更
-- **IMPROVE**: プロフィール編集画面から基本設定へのリンク追加
-- **IMPROVE**: 著者情報編集画面へのアンカーリンク実装
-- **FIX**: JavaScript/CSSのキャッシュバスティング実装（filemtime使用）
-- **FIX**: 人物/組織/法人タイプの説明をより分かりやすく改善
-
-### Version 1.0.4 (2025-09-09)
-- **FIX**: WordPress公式リポジトリのPlugin Check要件に完全対応
-- **FIX**: Text Domainをプラグインスラグに統一し、翻訳機能を改善
-- **FIX**: 固定フロントページ表示ロジックの重複問題を解決
-- **FIX**: ホームページ設定が正しく反映されない不具合を完全修正
-- **FIX**: カテゴリ・タグページの意味のない著者表示設定を削除
-- **FIX**: ショートコード使用時のCSS適用問題を解決
-- **FIX**: WordPress.orgサイトのアイコン表示を改善
-- **FIX**: 著者タイプ切り替え時のフィールド表示問題を修正
-- **SECURITY**: XSS対策とユーザー入力サニタイゼーションを強化
-- **IMPROVE**: 設定UI改善 - ホームページ設定を最上位に移動
-- **IMPROVE**: WordPress 6.8対応確認済み
-- **IMPROVE**: WordPress Coding Standardsへの完全準拠
-- **IMPROVE**: 多言語対応の基盤整備（/languagesディレクトリ作成）
-
-### Version 1.0.3
-- **NEW**: 著者タイプ別の個別データ管理機能
-- **NEW**: メディアライブラリからの画像選択機能
-- **FIX**: テーマCSS干渉問題の完全解決
-- **FIX**: GitHubアイコンの表示問題を修正
-- **FIX**: Undefinedエラーの修正
-- **IMPROVE**: UI/UX改善（リアルタイムプレビュー、動的フィールド切り替え）
-
-### Version 1.0.2
-- 基本機能の実装と安定性向上
-
-### Version 1.0.1
-- 初回リリース
+[CHANGELOG.md](CHANGELOG.md)をご覧ください。
 
 ## ライセンス
 

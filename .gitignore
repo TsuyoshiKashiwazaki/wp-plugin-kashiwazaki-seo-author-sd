@@ -41,3 +41,34 @@ CLAUDE.md
 .cursor/
 .aider*
 .playwright-mcp/
+.copilot/
+.github/copilot/
+
+# Development files
+.tmp/
+/-f
+/-t
+/-t.progress
+test-*.js
+
+# Root-level captures
+/*.png
+/*.jpg
+/*.jpeg
+/*.gif
+/*.bmp
+/*.md.bak
+
+# Dependency manifests
+composer.json
+composer.lock
+package.json
+package-lock.json
+
+# Editor / test artifacts
+*.swo
+.phpunit.result.cache
+.phpunit.cache/
+
+# WordPress configuration
+wp-config.php

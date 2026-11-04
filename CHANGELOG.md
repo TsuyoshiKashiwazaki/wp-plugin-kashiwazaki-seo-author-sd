@@ -1,9 +1,22 @@
-# Changelog
+# 更新履歴
 
-All notable changes to this project will be documented in this file.
+主な変更を記録しています。[Keep a Changelog](https://keepachangelog.com/ja/1.0.0/) の形式と[セマンティック バージョニング](https://semver.org/lang/ja/spec/v2.0.0.html)を参考にしています。
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [1.0.8] - 2026-11-04
+
+### 追加
+- 投稿タイプごとに Article・NewsArticle・BlogPosting・WebPage・「出力しない」を選ぶ構造化データ設定。
+- 投稿・固定ページなどの編集画面で、投稿タイプの設定を上書きする「著者スキーマ設定」。
+- 著者ボックスの自動表示対象とは独立した構造化データの出力指定。従来の表示条件と共通タイプを引き継ぐ設定も維持。
+
+### 修正
+- 構造化データを明示的に停止した場合に、紹介文や属性値に含まれる通常の文字列まで削除される問題。自前の Microdata 属性だけを生成時に切り替えるよう変更。
+- 「投稿ページ」に指定した固定ページで、フロント表示に適用されない個別設定を選択・保存できる問題。既存の個別設定は保持し、投稿ページの指定を解除すると再び適用。
+- 投稿一覧に自動挿入する著者ボックスで、各記事ではなく投稿ページや既定のユーザーの著者情報が表示される問題。
+
+### 変更
+- マニュアルに設定の優先順位、停止範囲、他の構造化データとの重複確認、ページ上の表示内容との整合に関する説明を追加。
+- 設定画面の説明と現在のバージョン表示を更新。
 
 ## [1.0.7] - 2026-09-09
 
@@ -148,32 +161,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## Migration Notes
+## 移行時の注意
 
 ### 1.0.2 → 1.0.3
 - 既存の著者データは自動的に新しいタイプ別フィールドに移行されます
 - 旧フィールドは互換性のため保持されますが、新フィールドが優先されます
 - テーマのCSSカスタマイズがある場合は、新しいCSS構造を確認してください
 
-### Upgrade Process
-1. プラグインファイルを更新
-2. WordPress管理画面でプラグインを再有効化
-3. 自動的にデータベース構造がアップグレードされます
-4. ユーザープロフィール画面で新機能を確認
+### 1.0.7 → 1.0.8
+- 新しい投稿タイプ別設定や個別設定を指定しなければ、従来の表示条件と共通タイプを引き継ぎます。
+- この更新のために既存設定を初期化したり、プラグインを再有効化したりする必要はありません。
+- 更新後に「基本設定」の「スキーマ設定」と、必要な投稿・固定ページの「著者スキーマ設定」を確認してください。
 
-## Compatibility
+## 動作要件
 
-- **WordPress**: 5.0以降
+- **WordPress**: 5.8以降
 - **PHP**: 7.4以降  
 - **MySQL**: 5.6以降
 - **ブラウザ**: Chrome, Firefox, Safari, Edge（最新2バージョン）
 
-## Known Issues
+## 既知の制約
 
-現在のところ、重大な既知の問題はありません。
+- 「Person/Org 分離参照 (@id 利用)」で `publisher` を選ぶと、コンテンツの `publisher` はサイト全体の発行者ではなく、選択した著者を参照します。サイト全体の発行者と著者を分けたい場合は、この選択を避けて他の出力モードを検討してください。
+- 「投稿ページ」の JSON-LD は、一覧内の各記事の著者ボックスとは別の経路で、投稿ページに指定した固定ページを基に生成します。
+- 外部のアバター拡張などが追加した Microdata や、他のプラグインの構造化データは停止・加工しません。
+- プラグインを削除しても、新しい投稿タイプ別設定と投稿ごとの個別設定はデータベースに残ります。
+- 検索順位の向上やリッチリザルト表示を保証するものではありません。構造化データの内容はページ上で読者が確認できる情報と一致させてください。
 
-## Support
+## サポート
 
 - **開発者**: 柏崎剛 (Tsuyoshi Kashiwazaki)
 - **ウェブサイト**: https://www.tsuyoshikashiwazaki.jp/
-- **バグ報告**: プラグイン設定画面またはウェブサイト経由でご報告ください
+- **バグ報告**: [GitHub の Issues](https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-author-sd/issues) または開発者ウェブサイトからご報告ください。
+
+[1.0.8]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-author-sd/compare/v1.0.7...v1.0.8-dev
+[1.0.7]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-author-sd/compare/v1.0.6...v1.0.7

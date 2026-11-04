@@ -7,6 +7,11 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 require_once KSAS_ASD_PATH . 'includes/helpers.php';
 
 function ksas_render_author_html( int $uid ): string {
+	$microdata_enabled = ! ksas_is_schema_explicitly_disabled();
+	$microdata_attr = static function ( string $name, ?string $value = null ) use ( $microdata_enabled ): string {
+		if ( ! $microdata_enabled ) { return ''; }
+		return ' ' . esc_attr( $name ) . ( null === $value ? '' : '="' . esc_attr( $value ) . '"' );
+	};
 	// 新しいヘルパー関数を使ってデータを取得
 	$meta = ksas_get_author_data_by_type( $uid );
 	$author_type = $meta['author_type'];
@@ -30,7 +35,7 @@ function ksas_render_author_html( int $uid ): string {
 	if ( ! empty( $meta['avatar'] ) ) {
 		$avatar_url = ksas_normalize_url( $meta['avatar'] );
 		if ( $avatar_url ) {
-			$avatar_img = '<img src="' . esc_url( $avatar_url ) . '" alt="' . esc_attr( $meta['display_name'] ) . '" class="ksas-avatar" itemprop="' . esc_attr( $image_prop ) . '" loading="lazy" decoding="async" width="80" height="80" />';
+			$avatar_img = '<img src="' . esc_url( $avatar_url ) . '" alt="' . esc_attr( $meta['display_name'] ) . '" class="ksas-avatar"' . $microdata_attr( 'itemprop', $image_prop ) . ' loading="lazy" decoding="async" width="80" height="80" />';
 		}
 	}
 	if ( empty( $avatar_img ) && $author_type === 'person' ) {
@@ -57,32 +62,32 @@ function ksas_render_author_html( int $uid ): string {
 
 	ob_start();
 	?>
-	<section class="ksas-author-status" itemscope itemtype="<?php echo esc_attr( $schema_type_url ); ?>" aria-label="<?php echo esc_attr( $aria_label_section ); ?>">
-		<?php if ($profile_link): ?><meta itemprop="<?php echo esc_attr($url_prop); ?>" content="<?php echo esc_url($profile_link); ?>" /><?php endif; ?>
-		<?php if ( ! empty( $meta['email'] ) && is_email( $meta['email'] ) ) : ?><meta itemprop="<?php echo esc_attr($email_prop); ?>" content="<?php echo esc_attr( $meta['email'] ); ?>" /><?php endif; ?>
+	<section class="ksas-author-status"<?php echo $microdata_attr( 'itemscope' ) . $microdata_attr( 'itemtype', $schema_type_url ); ?> aria-label="<?php echo esc_attr( $aria_label_section ); ?>">
+		<?php if ( $microdata_enabled && $profile_link ) : ?><meta<?php echo $microdata_attr( 'itemprop', $url_prop ); ?> content="<?php echo esc_url($profile_link); ?>" /><?php endif; ?>
+		<?php if ( $microdata_enabled && ! empty( $meta['email'] ) && is_email( $meta['email'] ) ) : ?><meta<?php echo $microdata_attr( 'itemprop', $email_prop ); ?> content="<?php echo esc_attr( $meta['email'] ); ?>" /><?php endif; ?>
 		<div class="ksas-header">
 			<?php echo wp_kses_post( $avatar_html ); ?>
 			<div class="ksas-central">
 				<?php if ( $author_type === 'person' && ! empty( $meta['occupation'] ) ) : ?>
-				<p class="ksas-occupation" <?php if ($occupation_prop) echo 'itemprop="'.esc_attr($occupation_prop).'"'; ?>><?php echo esc_html( $meta['occupation'] ); ?></p>
+				<p class="ksas-occupation"<?php echo $microdata_attr( 'itemprop', $occupation_prop ); ?>><?php echo esc_html( $meta['occupation'] ); ?></p>
 				<?php endif; ?>
 
-				<p class="ksas-name" itemprop="name">
+				<p class="ksas-name"<?php echo $microdata_attr( 'itemprop', 'name' ); ?>>
 					<?php echo wp_kses_post( $name_html ); ?>
 					<?php if ( ! empty( $meta['alternate'] ) ) : ?>
-						<span class="ksas-alternate" itemprop="alternateName">(<?php echo esc_html( $meta['alternate'] ); ?>)</span>
+						<span class="ksas-alternate"<?php echo $microdata_attr( 'itemprop', 'alternateName' ); ?>>(<?php echo esc_html( $meta['alternate'] ); ?>)</span>
 					<?php endif; ?>
 				</p>
 
 				<?php if ( $author_type === 'person' && ! empty( $meta['org'] ) ) : ?>
-				<p class="ksas-org" itemprop="worksFor" itemscope itemtype="https://schema.org/Organization">
-					<span itemprop="name"><?php echo esc_html( $meta['org'] ); ?></span>
+				<p class="ksas-org"<?php echo $microdata_attr( 'itemprop', 'worksFor' ) . $microdata_attr( 'itemscope' ) . $microdata_attr( 'itemtype', 'https://schema.org/Organization' ); ?>>
+					<span<?php echo $microdata_attr( 'itemprop', 'name' ); ?>><?php echo esc_html( $meta['org'] ); ?></span>
 				</p>
 				<?php endif; ?>
 			</div>
 		</div>
 		<?php if ( ! empty( $meta['bio'] ) ) : ?>
-			<p class="ksas-bio" itemprop="<?php echo esc_attr($bio_prop); ?>"><?php echo nl2br( esc_html( $meta['bio'] ) ); ?></p>
+			<p class="ksas-bio"<?php echo $microdata_attr( 'itemprop', $bio_prop ); ?>><?php echo nl2br( esc_html( $meta['bio'] ) ); ?></p>
 		<?php endif; ?>
 		<div class="ksas-bottom">
 			<?php echo wp_kses_post( $role_badge ); ?>
@@ -101,7 +106,7 @@ function ksas_render_author_html( int $uid ): string {
 					$sns_name = ucfirst($sns_name);
 					$icon_class = ksas_sns_icon_class( $sns_url );
 					?>
-					<a href="<?php echo esc_url( $sns_url ); ?>" class="ksas-icon" target="_blank" rel="noopener noreferrer me" title="<?php echo esc_attr( $sns_name ); ?>" aria-label="<?php echo esc_attr( $sns_name ); ?>" itemprop="<?php echo esc_attr($sameas_prop); ?>">
+					<a href="<?php echo esc_url( $sns_url ); ?>" class="ksas-icon" target="_blank" rel="noopener noreferrer me" title="<?php echo esc_attr( $sns_name ); ?>" aria-label="<?php echo esc_attr( $sns_name ); ?>"<?php echo $microdata_attr( 'itemprop', $sameas_prop ); ?>>
 						<span class="dashicons <?php echo esc_attr( $icon_class ); ?>" aria-hidden="true"></span>
 					</a>
 				<?php endforeach; ?>
@@ -210,8 +215,9 @@ function ksas_schema_author_block( string $mode ): string {
 	$plink    = ksas_normalize_url( $meta['profile'] );
 	$same_as  = array_filter( array_map( 'ksas_normalize_url', $meta['sns'] ) );
 
-	$atype_map = [ 'article'=>'Article','newsarticle'=>'NewsArticle','blogposting'=>'BlogPosting','webpage'=>'WebPage' ];
-	$atype_opt   = strtolower( get_option( 'ksas_article_type', 'article' ) );
+	$atype_map = ksas_content_schema_types();
+	$atype_opt = ksas_resolve_content_schema();
+	if ( 'none' === $atype_opt ) { return ''; }
 	$articleType = $atype_map[ $atype_opt ] ?? 'Article';
 	
 	$page_url = '';
@@ -395,6 +401,7 @@ function ksas_schema_author_block( string $mode ): string {
 if ( ! function_exists( 'ksas_output_plugin_schema' ) ) {
 	function ksas_output_plugin_schema() {
 		if ( ! get_option( 'ksas_schema_plugin_enable', 0 ) ) { return; }
+		if ( ksas_is_schema_explicitly_disabled() ) { return; }
 		if ( ! apply_filters( 'ksas_allow_plugin_schema', true ) ) { return; }
 		
 		$enabled_types = get_option( 'ksas_post_types', [] );
@@ -444,7 +451,7 @@ add_action( 'wp_head', function () {
 		return;
 	}
 
-	if ( ! ksas_should_display_author() ) {
+	if ( 'none' === ksas_resolve_content_schema() ) {
 		return;
 	}
 
@@ -469,12 +476,14 @@ function ksas_should_display_author(): bool {
 	return false;
 }
 
-function ksas_get_author_box_html(): string {
+function ksas_get_author_box_html( ?int $post_id = null ): string {
 	if ( ! ksas_should_display_author() ) {
 		return '';
 	}
 
-	$post_id = get_queried_object_id();
+	if ( null === $post_id ) {
+		$post_id = get_queried_object_id();
+	}
 	$author_id = 0;
 	
 	if ( $post_id ) {
@@ -566,7 +575,7 @@ add_filter( 'the_content', function ( $content ) {
 		return $content;
 	}
 
-	$html = ksas_get_author_box_html();
+	$html = ksas_get_author_box_html( (int) $post_id );
 	if ( empty( trim( $html ) ) ) {
 		return $content;
 	}

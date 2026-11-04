@@ -11,7 +11,7 @@
     <nav class="sidebar">
         <div class="sidebar-header">
             <h2 style="color:#fff;">Author Schema Display</h2>
-            <span class="version">v1.0.7</span>
+            <span class="version">v1.0.8</span>
             <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
         </div>
         <ul>
@@ -25,14 +25,15 @@
     <main class="content">
         <h1>JSON-LDスキーマ出力</h1>
 
-        <p class="lead">Google検索でのE-E-A-Tシグナルを強化するJSON-LD構造化データの出力機能について解説します。</p>
+        <p class="lead">著者情報を含むJSON-LD構造化データの出力設定について解説します。</p>
 
         <h2>スキーマ出力とは</h2>
-        <p>JSON-LD形式の構造化データをHTMLのhead内に出力し、検索エンジンに著者情報を伝える機能です。Article, NewsArticle, BlogPosting, WebPageの4つのArticleスキーマタイプに対応しています。</p>
+        <p>JSON-LD形式の構造化データをHTMLのhead内に出力し、検索エンジンに著者情報を伝える機能です。コンテンツのタイプとしてArticle、NewsArticle、BlogPosting、WebPageを選択できます。</p>
 
         <h2>設定画面</h2>
         <div class="screenshot">
-            <img src="images/screenshots/02-schema-settings.png" alt="スキーマ設定画面" class="lightbox-trigger">
+            <img src="images/screenshots/02-schema-settings.png" alt="1.0.8のスキーマ設定の表示例" class="lightbox-trigger">
+            <p>1.0.8の画面表示例です。投稿をArticle、固定ページをWebPageに選んだ状態です。保存操作は行っていません。</p>
         </div>
 
         <h2>スキーマモードの選択</h2>
@@ -41,29 +42,29 @@
         <div class="step">
             <span class="step-number">1</span>
             <div class="step-body">
-                <p><strong>「スキーマなし」</strong> — JSON-LDを出力しない。他のSEOプラグインがスキーマを出力している場合に選択します。</p>
+                <p><strong>「スキーマを出力しない」</strong> — 著者・コンテンツのJSON-LDを停止します。著者ボックスのMicrodataは従来どおりです。プラグイン情報スキーマは別設定です。</p>
             </div>
         </div>
         <div class="step">
             <span class="step-number">2</span>
             <div class="step-body">
-                <p><strong>「シンプル著者」</strong> — ArticleスキーマのauthorプロパティにPerson/Organizationを直接埋め込みます。最もシンプルな構造です。</p>
+                <p><strong>「author: Person/Org 直埋め込み」</strong> — ArticleスキーマのauthorプロパティにPerson/Organizationを直接埋め込みます。最もシンプルな構造です。</p>
             </div>
         </div>
         <div class="step">
             <span class="step-number">3</span>
             <div class="step-body">
-                <p><strong>「詳細著者（推奨）」</strong> — Role + Person/Orgの参照構造。E-E-A-Tシグナルとして最も効果的です。著者の役割（執筆者・監修者等）を明示できます。</p>
+                <p><strong>「author: Role＋Person/Org 参照（推奨）」</strong> — RoleとPerson/Orgの参照構造で、著者の役割（執筆者・監修者等）を表します。</p>
             </div>
         </div>
         <div class="step">
             <span class="step-number">4</span>
             <div class="step-body">
-                <p><strong>「分離参照」</strong> — Person/Orgスキーマを分離し@idでリンクします。10種類のリンクプロパティ（author, editor, contributor, creator, provider, publisher, translator, reviewedBy, accountablePerson, copyrightHolder）から選択可能です。</p>
+                <p><strong>「Person/Org 分離参照 (@id 利用)」</strong> — Person/Orgスキーマを分離し@idでリンクします。10種類のリンクプロパティ（author, editor, contributor, creator, provider, publisher, translator, reviewedBy, accountablePerson, copyrightHolder）から選択可能です。</p>
             </div>
         </div>
 
-        <h2>Articleスキーマタイプ</h2>
+        <h2>共通のスキーマタイプ</h2>
         <table>
             <thead>
                 <tr>
@@ -91,18 +92,29 @@
             </tbody>
         </table>
 
+        <h2>投稿タイプごとに指定する</h2>
+        <ol>
+            <li>管理画面の「Kashiwazaki SEO Author Schema Display」を開き、「スキーマ設定」を選びます。</li>
+            <li>「構造化データ（スキーマ）」で出力するモードを選びます。「スキーマを出力しない」の場合、コンテンツのJSON-LDは出力されません。</li>
+            <li>「投稿タイプごとの構造化データ」で、それぞれ「著者ボックスの表示対象に共通タイプを出力」、Article、NewsArticle、BlogPosting、WebPage、「出力しない」から選び、「設定を保存」を押します。</li>
+        </ol>
+        <p>例えば、お知らせをNewsArticle、固定ページをWebPageにできます。タイプを明示した投稿タイプでは、固定フロントページを含め著者ボックスの表示対象とは別にJSON-LDを出力します。構造化データは読者に見える情報の写しです。著者ボックスを非表示にして出力する場合も、同じ著者情報がページ上に見えていることを確認してください。検索順位やリッチリザルトの表示は保証されません。</p>
+        <p>「著者ボックスの表示対象に共通タイプを出力」を選ぶと、「著者ボックスを表示するページ」の対象に、上の「共通のスキーマタイプ」を使います。既にご利用の場合、新しい設定を変更しなければ、これまでの設定と動作は維持されます。</p>
+
+        <h2>個別の投稿・固定ページで上書きする</h2>
+        <p>編集画面の「著者スキーマ設定」で「このページの構造化データ」を選び、投稿を保存または更新します。「投稿タイプの設定に従う」に戻すと個別の指定が解除されます。個別設定は投稿タイプの設定より優先されます。</p>
+        <p>投稿タイプまたは個別ページで「出力しない」を選ぶと、このプラグインがそのページに出力する著者・プラグイン情報のJSON-LDと、著者ボックス内の構造化データを停止します。著者ボックス自体は表示設定に従います。他のプラグインやテーマの構造化データは停止しません。</p>
+        <p>投稿一覧は、基本設定の「著者ボックスを表示するページ」のホームページの設定と、スキーマ設定の「共通のスキーマタイプ」に従います。投稿一覧の本文に自動挿入されるボックスは各記事の著者を使いますが、投稿ページのJSON-LDは投稿ページとして指定された固定ページの情報を使います。「投稿ページ」に指定した固定ページの「著者スキーマ設定」には、この理由の説明だけが表示され、個別設定は選択・保存できません。既に保存した個別設定は削除されず、「投稿ページ」の指定を解除すると通常の固定ページとして再び適用されます。</p>
+
         <h2>プラグイン情報スキーマ</h2>
         <p>チェックボックスで有効化できます。SoftwareApplicationスキーマとしてプラグイン自体の情報をSchema.orgに出力する機能です。</p>
 
         <div class="callout callout-tip">
-            <p>他のSEOプラグイン（Yoast SEO、Rank Math等）がArticleスキーマを出力している場合は、スキーマの重複に注意してください。「分離参照」モードを使うと、既存のArticleスキーマに影響を与えずにPerson/Orgスキーマのみを追加できます。</p>
+            <p>他のSEOプラグイン（Yoast SEO、Rank Math等）がArticleスキーマを出力している場合は、スキーマの重複に注意してください。「Person/Org 分離参照 (@id 利用)」モードでも、選択したArticleやWebPageなどのコンテンツのJSON-LDと、PersonやOrganizationなどの著者ノードを出力します。他のプラグインとの重複を自動で回避する機能ではありません。このモードでpublisherを選ぶと著者を参照します。サイトの発行者と別に設定したい場合は、他のモードを検討してください。このプラグインのコンテンツのJSON-LDを停止する場合は、「構造化データ（スキーマ）」で「スキーマを出力しない」を選んでください。</p>
         </div>
 
-        <h2>スキーマ出力モードの比較</h2>
-        <figure class="infographic">
-            <img src="images/infographics/schema-flow.png" alt="スキーマ出力モードの比較">
-            <figcaption>スキーマ出力モードの比較</figcaption>
-        </figure>
+        <h2>Googleでの表示について</h2>
+        <p>Schema.orgで記述できる形式と、GoogleがArticleの著者情報として扱う形式は同一ではありません。Google向けのArticleでは、著者をPersonまたはOrganizationとして表す「author: Person/Org 直埋め込み」を検討してください。管理画面の「Role＋Person/Org 参照（推奨）」という表示は、Googleの推奨や検索結果への採用保証を意味しません。公開後のページを検証し、用途に合うモードを選んでください。</p>
 
         <nav class="page-nav">
             <a href="author-box.html" class="prev">&laquo; 著者ボックス表示</a>
@@ -111,7 +123,7 @@
 
         <footer class="manual-footer">
             <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
-            <p>プラグイン: Kashiwazaki SEO Author Schema Display v1.0.7</p>
+            <p>プラグイン: Kashiwazaki SEO Author Schema Display v1.0.8</p>
         </footer>
     </main>
     <div class="lightbox"></div>

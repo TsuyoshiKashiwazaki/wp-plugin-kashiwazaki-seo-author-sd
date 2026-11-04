@@ -78,6 +78,22 @@ function ksas_render_settings_page() {
 		$valid_article_type = in_array( $article_type_input, [ 'article', 'newsarticle', 'blogposting', 'webpage' ], true ) ? $article_type_input : 'article';
 		update_option( 'ksas_article_type', $valid_article_type );
 
+		if ( isset( $_POST['ksas_schema_defaults_present'] ) && isset( $_POST['ksas_schema_post_types'] ) && is_array( $_POST['ksas_schema_post_types'] ) ) {
+			$defaults = get_option( 'ksas_schema_post_types', [] );
+			$defaults = is_array( $defaults ) ? $defaults : [];
+			$public_types = get_post_types( [ 'public' => true ], 'names' );
+			foreach ( wp_unslash( $_POST['ksas_schema_post_types'] ) as $post_type => $value ) {
+				if ( ! is_string( $post_type ) || ! isset( $public_types[ $post_type ] ) || 'attachment' === $post_type || ! is_string( $value ) ) { continue; }
+				$value = sanitize_key( $value );
+				if ( '' === $value ) {
+					unset( $defaults[ $post_type ] );
+				} elseif ( 'none' === $value || isset( ksas_content_schema_types()[ $value ] ) ) {
+					$defaults[ $post_type ] = $value;
+				}
+			}
+			update_option( 'ksas_schema_post_types', $defaults );
+		}
+
 		$plugin_schema_enable = isset( $_POST['ksas_schema_plugin_enable'] ) ? 1 : 0;
 		update_option( 'ksas_schema_plugin_enable', $plugin_schema_enable );
 
@@ -95,6 +111,10 @@ function ksas_render_settings_page() {
 	$current_linkprops = get_option( 'ksas_link_props', [ 'author' ] );
 	$current_anchor = get_option( 'ksas_article_anchor', '' ); // Default to empty string
 	$current_atype = get_option( 'ksas_article_type', 'article' );
+	$schema_defaults = get_option( 'ksas_schema_post_types', [] );
+	$schema_defaults = is_array( $schema_defaults ) ? $schema_defaults : [];
+	$schema_post_types = get_post_types( [ 'public' => true ], 'objects' );
+	unset( $schema_post_types['attachment'] );
 	$current_plugin_schema = get_option( 'ksas_schema_plugin_enable', 0 );
 	$current_display_on_home = get_option( 'ksas_display_on_home', 0 );
 	$current_display_on_category = get_option( 'ksas_display_on_category', 0 );
@@ -191,13 +211,25 @@ function ksas_render_settings_page() {
 					<?php $schema_modes = [ 'none'=>__( 'スキーマを出力しない', 'kashiwazaki-seo-author-sd' ), 'author_simple'=>'<code>author</code>: ' . __( 'Person/Org 直埋め込み', 'kashiwazaki-seo-author-sd' ), 'author_detailed'=>'<code>author</code>: ' . __( 'Role＋Person/Org 参照（推奨）', 'kashiwazaki-seo-author-sd' ), 'person_ref'=>__( 'Person/Org 分離参照 (@id 利用)', 'kashiwazaki-seo-author-sd' ), ]; ?>
 					<?php foreach ( $schema_modes as $value => $label ) : ?><label style="display:block; margin-bottom: 8px;"><input type="radio" class="ksas-schema-radio" name="ksas_schema_mode" value="<?php echo esc_attr( $value ); ?>" <?php checked( $current_schema, $value ); ?>> <?php echo wp_kses_post( $label ); ?></label><?php endforeach; ?>
 					</fieldset><p class="description"><?php echo esc_html__( 'JSON-LDスキーマでの著者情報の表現方法を選択します。「Role＋Person/Org参照」モードはE-E-A-Tシグナルとして一般的に推奨されます。', 'kashiwazaki-seo-author-sd' ); ?></p></td></tr>
-				<tr id="ksas-articletype-row" valign="top" style="<?php echo $current_schema === 'none' ? 'display: none;' : ''; ?>"><th scope="row"><?php echo esc_html__( 'Article スキーマタイプ', 'kashiwazaki-seo-author-sd' ); ?></th><td><select name="ksas_article_type" id="ksas_article_type">
+				<tr id="ksas-articletype-row" valign="top" style="<?php echo $current_schema === 'none' ? 'display: none;' : ''; ?>"><th scope="row"><?php echo esc_html__( '共通のスキーマタイプ', 'kashiwazaki-seo-author-sd' ); ?></th><td><select name="ksas_article_type" id="ksas_article_type">
 					<?php $article_types = [ 'article'=>'Article', 'newsarticle'=>'NewsArticle', 'blogposting'=>'BlogPosting', 'webpage'=>'WebPage' ]; ?>
 					<?php foreach ( $article_types as $value => $label ) : ?>
 						<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $current_atype, $value ); ?> > <?php echo esc_html( $label ); ?></option>
 					<?php endforeach; ?></select>
 					<p class="description"><?php echo esc_html__( 'コンテンツの主要なスキーマタイプ（Article, NewsArticle, BlogPosting, WebPage）を選択します。', 'kashiwazaki-seo-author-sd' ); ?><br><?php echo esc_html__( '他のプラグイン（SEOプラグイン等）やテーマで既に出力されているスキーマタイプと重複しないようにご注意ください。', 'kashiwazaki-seo-author-sd' ); ?></p>
 					</td></tr>
+				<tr><th scope="row"><?php echo esc_html__( '投稿タイプごとの構造化データ', 'kashiwazaki-seo-author-sd' ); ?></th><td>
+					<input type="hidden" name="ksas_schema_defaults_present" value="1">
+					<?php $schema_choices = [ '' => __( '著者ボックスの表示対象に共通タイプを出力', 'kashiwazaki-seo-author-sd' ) ] + ksas_content_schema_types() + [ 'none' => __( '出力しない', 'kashiwazaki-seo-author-sd' ) ]; ?>
+					<?php foreach ( $schema_post_types as $pt ) : ?>
+						<p><label for="ksas-schema-<?php echo esc_attr( $pt->name ); ?>"><?php echo esc_html( $pt->labels->singular_name ); ?> (<code><?php echo esc_html( $pt->name ); ?></code>)</label><br>
+						<select id="ksas-schema-<?php echo esc_attr( $pt->name ); ?>" name="ksas_schema_post_types[<?php echo esc_attr( $pt->name ); ?>]">
+							<?php foreach ( $schema_choices as $key => $label ) : ?><option value="<?php echo esc_attr( $key ); ?>" <?php selected( $schema_defaults[ $pt->name ] ?? '', $key ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?>
+						</select></p>
+					<?php endforeach; ?>
+					<p class="description"><?php echo esc_html__( '「著者ボックスの表示対象に共通タイプを出力」は、表示設定で著者ボックスの対象に選んだ投稿だけに、上の共通のスキーマタイプを出力します。タイプを指定すると、著者ボックスの表示対象とは独立して出力します。個別の投稿・固定ページでも変更できます。出力には上の構造化データのモードを有効にしてください。', 'kashiwazaki-seo-author-sd' ); ?></p>
+					<p class="description"><?php echo esc_html__( '「出力しない」を選ぶと、このプラグインの JSON-LD と著者ボックスの構造化データを出力しません。他のプラグインの出力は変わりません。著者情報はページ上でも確認できるようにしてください。', 'kashiwazaki-seo-author-sd' ); ?></p>
+				</td></tr>
 				<tr id="ksas-linkprops-row" valign="top" style="<?php echo $current_schema !== 'person_ref' ? 'display: none;' : ''; ?>">
 					<th scope="row"><?php echo esc_html__( 'Person/Org へのリンクプロパティ', 'kashiwazaki-seo-author-sd' ); ?></th>
 					<td>
