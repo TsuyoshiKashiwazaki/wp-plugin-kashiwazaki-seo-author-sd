@@ -2,6 +2,11 @@
 
 主な変更を記録しています。[Keep a Changelog](https://keepachangelog.com/ja/1.0.0/) の形式と[セマンティック バージョニング](https://semver.org/lang/ja/spec/v2.0.0.html)を参考にしています。
 
+## [1.0.9] - 2026-12-08
+
+### 追加
+- Google の検索プロフィール（profile.google.com）の URL を、Google のアイコンで表示する対応。
+
 ## [1.0.8] - 2026-11-04
 
 ### 追加
@@ -194,5 +199,6 @@
 - **ウェブサイト**: https://www.tsuyoshikashiwazaki.jp/
 - **バグ報告**: [GitHub の Issues](https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-author-sd/issues) または開発者ウェブサイトからご報告ください。
 
-[1.0.8]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-author-sd/compare/v1.0.7...v1.0.8-dev
+[1.0.9]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-author-sd/compare/v1.0.8...v1.0.9-dev
+[1.0.8]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-author-sd/compare/v1.0.7...v1.0.8
 [1.0.7]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-author-sd/compare/v1.0.6...v1.0.7

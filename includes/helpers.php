@@ -126,6 +126,7 @@ function ksas_sns_icon_class( string $url ): string {
         'profiles.wordpress.org' => 'dashicons-wordpress',
         'scholar.google.com'    => 'dashicons-welcome-learn-more',
         'scholar.google.co.jp'  => 'dashicons-welcome-learn-more',
+        'profile.google.com'    => 'dashicons-google',
 		'soundcloud.app.goo.gl' => 'dashicons-format-audio',
 		'spotify.link'          => 'dashicons-spotify',
 		'fb.watch'              => 'dashicons-facebook-alt',

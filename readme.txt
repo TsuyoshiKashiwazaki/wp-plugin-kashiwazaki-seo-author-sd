@@ -4,7 +4,7 @@ Tags: seo, schema, author, json-ld, structured data
 Requires at least: 5.8
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -86,6 +86,9 @@ The author and developer of this plugin, Tsuyoshi Kashiwazaki, is not responsibl
 本プラグインの作者および開発者（柏崎剛）は、本プラグインの使用に起因するいかなる損害や損失についても、一切の責任を負いません。本プラグインの利用は、すべて利用者ご自身の責任において行ってください。本プラグインは、明示または黙示を問わず、いかなる保証も伴わずに「現状有姿」で提供されます。
 
 == Changelog ==
+
+= 1.0.9 =
+* 追加: Google の検索プロフィール（profile.google.com）の URL を、Google のアイコンで表示。
 
 = 1.0.8 =
 * 追加: 投稿タイプごとの構造化データの設定と、投稿・固定ページごとの上書き。

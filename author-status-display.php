@@ -3,7 +3,7 @@
  * Plugin Name:  Kashiwazaki SEO Author Schema Display
  * Plugin URI:   https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-author-sd
  * Description:  Display author information and generate configurable Article, NewsArticle, BlogPosting, WebPage, Person, and Organization structured data.
- * Version:      1.0.8
+ * Version:      1.0.9
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author:       柏崎剛 (Tsuyoshi Kashiwazaki)
@@ -18,7 +18,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'KSAS_ASD_VERSION', '1.0.8' );
+define( 'KSAS_ASD_VERSION', '1.0.9' );
 define( 'KSAS_ASD_PATH', plugin_dir_path( __FILE__ ) );
 define( 'KSAS_ASD_URL',  plugin_dir_url( __FILE__ ) );
 define( 'KSAS_ASD_BASENAME', plugin_basename( __FILE__ ) );
